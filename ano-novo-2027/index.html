@@ -1,1 +1,385 @@
-<h1>Feliz Ano-Novo 2027!</h1>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Feliz Ano-Novo 2027 | Scroll and Create</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at top, #124d4b, #071526 75%);
+  color: white;
+  font-family: Georgia, serif;
+  text-align: center;
+  padding: 20px;
+}
+
+.cartao {
+  position: relative;
+  overflow: hidden;
+  max-width: 480px;
+  min-height: 600px;
+  margin: auto;
+  padding: 35px 20px;
+  border: 3px solid gold;
+  border-radius: 25px;
+  background: linear-gradient(145deg, #063b36, #071426);
+  box-shadow: 0 0 30px #d9b84b66;
+}
+
+h1 {
+  color: #ffdf77;
+  font-size: 75px;
+  text-shadow: 0 0 25px gold;
+  margin: 60px 0 10px;
+}
+
+h2 {
+  color: #ffe9a4;
+  font-size: 30px;
+}
+
+.mensagem {
+  font-size: 20px;
+  line-height: 1.7;
+  margin: 35px auto;
+  max-width: 380px;
+}
+
+.assinatura {
+  color: #ffe29a;
+  font-size: 14px;
+  border-top: 1px solid gold;
+  padding-top: 18px;
+  margin-top: 35px;
+}
+
+.nome {
+  color: #ffdf77;
+  font-size: 22px;
+  margin: 25px 0;
+  overflow-wrap: anywhere;
+}
+
+.controles {
+  max-width: 480px;
+  margin: 20px auto;
+  padding: 20px;
+  background: #fff8e8;
+  border-radius: 15px;
+  color: #123d35;
+  font-family: Arial, sans-serif;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  border-radius: 8px;
+  border: 2px solid #c9aa55;
+  font-size: 17px;
+}
+
+button {
+  background: #08735a;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  padding: 13px;
+  margin: 8px 4px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid gold;
+}
+
+.luz {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: gold;
+  box-shadow: 0 0 15px gold;
+  pointer-events: none;
+  animation: explodir 2s ease-out forwards;
+}
+
+@keyframes explodir {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), var(--y));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .luz {
+    animation: none;
+    display: none;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="cartao" id="cartao">
+
+  <div style="font-size:28px;color:gold">
+    ✨ UM NOVO CICLO COMEÇA ✨
+  </div>
+
+  <h1>2027</h1>
+
+  <h2>Feliz Ano-Novo!</h2>
+
+  <p class="mensagem">
+    Que o novo ano traga coragem para recomeçar,
+    luz para novos caminhos e motivos inesquecíveis
+    para celebrar.
+    <br><br>
+    Que 2027 floresça em paz, amor,
+    saúde, esperança e realizações!
+  </p>
+
+  <div class="nome" id="nomeCartao">
+    Com carinho, de alguém especial ✨
+  </div>
+
+  <div class="assinatura">
+    ✨ Criação original de @Scroll and Create 2027
+  </div>
+
+</div>
+
+<div class="controles">
+
+  <h3>💌 Personalize seu cartão</h3>
+
+  <input
+    type="text"
+    id="nomePessoa"
+    maxlength="60"
+    placeholder="Digite seu nome"
+  >
+
+  <br>
+
+  <button onclick="personalizar()">
+    ✍️ Colocar meu nome
+  </button>
+
+  <button onclick="compartilhar()">
+    📱 Compartilhar
+  </button>
+
+  <button onclick="explosao()">
+    🎆 Explosão de luzes
+  </button>
+
+  <button onclick="musica()" id="botaoMusica">
+    🎶 Ligar música
+  </button>
+
+  <p id="aviso" aria-live="polite"></p>
+
+</div>
+
+<script>
+let nomeAtual = "";
+let audio = null;
+let intervalo = null;
+let nota = 0;
+
+const notas = [
+  392, 440, 494, 587,
+  523, 494, 440, 392,
+  349, 392, 440, 523,
+  494, 440, 392, 330
+];
+
+function atualizarNome() {
+  document.getElementById("nomeCartao").textContent =
+    nomeAtual
+      ? "Com carinho, " + nomeAtual + " ✨"
+      : "Com carinho, de alguém especial ✨";
+
+  document.getElementById("nomePessoa").value = nomeAtual;
+}
+
+const parametros = new URLSearchParams(location.search);
+
+nomeAtual = (parametros.get("de") || "")
+  .trim()
+  .slice(0, 60);
+
+atualizarNome();
+
+function personalizar() {
+  nomeAtual = document
+    .getElementById("nomePessoa")
+    .value
+    .trim()
+    .replace(/\s+/g, " ")
+    .slice(0, 60);
+
+  atualizarNome();
+  explosao();
+}
+
+function explosao() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return;
+  }
+
+  const cartao = document.getElementById("cartao");
+
+  for (let i = 0; i < 100; i++) {
+    const luz = document.createElement("div");
+
+    luz.className = "luz";
+
+    luz.style.left = "50%";
+    luz.style.top = "40%";
+
+    const angulo = Math.random() * Math.PI * 2;
+    const distancia = 50 + Math.random() * 240;
+
+    luz.style.setProperty(
+      "--x",
+      Math.cos(angulo) * distancia + "px"
+    );
+
+    luz.style.setProperty(
+      "--y",
+      Math.sin(angulo) * distancia + "px"
+    );
+
+    luz.style.background =
+      ["gold", "white", "#77ffdd", "#ffb3e6"][i % 4];
+
+    cartao.appendChild(luz);
+
+    setTimeout(() => luz.remove(), 2000);
+  }
+}
+
+async function compartilhar() {
+  personalizar();
+
+  if (location.protocol === "file:") {
+    document.getElementById("aviso").textContent =
+      "Publique primeiro o cartão no GitHub Pages.";
+    return;
+  }
+
+  const endereco = new URL(location.href);
+
+  if (nomeAtual) {
+    endereco.searchParams.set("de", nomeAtual);
+  } else {
+    endereco.searchParams.delete("de");
+  }
+
+  const texto =
+    "✨ Feliz Ano-Novo 2027! " +
+    "Personalize seu cartão. " +
+    "Criação original: @Scroll and Create 2027";
+
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: "Feliz 2027",
+        text: texto,
+        url: endereco.href
+      });
+    } catch (erro) {
+      if (erro.name !== "AbortError") {
+        document.getElementById("aviso").textContent =
+          "Não foi possível compartilhar.";
+      }
+    }
+  } else {
+    window.open(
+      "https://wa.me/?text=" +
+      encodeURIComponent(texto + " " + endereco.href),
+      "_blank",
+      "noopener"
+    );
+  }
+}
+
+function tocarNota() {
+  if (!audio) return;
+
+  const oscilador = audio.createOscillator();
+  const volume = audio.createGain();
+  const agora = audio.currentTime;
+
+  oscilador.type = "sine";
+  oscilador.frequency.value = notas[nota++ % notas.length];
+
+  volume.gain.setValueAtTime(0.0001, agora);
+  volume.gain.exponentialRampToValueAtTime(0.07, agora + 0.04);
+  volume.gain.exponentialRampToValueAtTime(0.0001, agora + 0.32);
+
+  oscilador.connect(volume);
+  volume.connect(audio.destination);
+
+  oscilador.start(agora);
+  oscilador.stop(agora + 0.33);
+}
+
+async function musica() {
+  const botao = document.getElementById("botaoMusica");
+
+  if (audio) {
+    clearInterval(intervalo);
+    await audio.close();
+    audio = null;
+    botao.textContent = "🎶 Ligar música";
+    return;
+  }
+
+  try {
+    const ContextoAudio =
+      window.AudioContext || window.webkitAudioContext;
+
+    audio = new ContextoAudio();
+    await audio.resume();
+
+    tocarNota();
+    intervalo = setInterval(tocarNota, 370);
+
+    botao.textContent = "🔇 Desligar música";
+  } catch (erro) {
+    document.getElementById("aviso").textContent =
+      "Áudio indisponível neste navegador.";
+  }
+}
+
+// Explosão de luzes ao final da apresentação
+setTimeout(explosao, 6500);
+
+window.addEventListener("pagehide", () => {
+  clearInterval(intervalo);
+  if (audio) audio.close();
+});
+</script>
+
+</body>
+</html>
+
